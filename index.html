@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="eng">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Refashion Game</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            color: #333;
+        }
+        
+        html {
+            height: 100%;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #2d5a27;
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .wardrobe, .workshop {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .wardrobe h2, .workshop h2 {
+            color: #2d5a27;
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .clothes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .clothing-item {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .clothing-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .clothing-item.selected {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+            transform: scale(1.05);
+        }
+        
+        .clothing-item.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .clothing-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .clothing-name {
+            font-weight: bold;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        
+        .condition {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .workshop-area {
+            min-height: 200px;
+            border: 3px dashed #dee2e6;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .workshop-area.has-item {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+        }
+        
+        .selected-item {
+            text-align: center;
+        }
+        
+        .selected-item .clothing-emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        
+        .techniques {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .technique-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .technique-btn:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .technique-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .create-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .create-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .create-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .gallery {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gallery h2 {
+            color: #2d5a27;
+            text-align: center;
+            margin-top: 0;
+        }
+        
+        .creations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .creation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .creation-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .creation-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .creation-name {
+            font-weight: bold;
+            color: #2d5a27;
+            margin-bottom: 5px;
+        }
+        
+        .creation-impact {
+            font-size: 0.9rem;
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .message.show {
+            opacity: 1;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .clothes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌱 Eco Refashion Workshop</h1>
+            <p>Protect the environment by redesigning old clothes!</p>
+            <div class="stats">
+                <div class="stat">💚 Eco Score: <span id="ecoScore">0</span></div>
+                <div class="stat">👗 Created: <span id="createdCount">0</span></div>
+                <div class="stat">♻️ Recycled: <span id="recycledCount">0</span></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </header>
+
+        <div class="game-area">
+            <div class="wardrobe">
+                <h2>👔 old clothes closet</h2>
+                <div class="clothes-grid" id="clothesGrid">
+                    <!-- Kıyafetler JavaScript ile yüklenecek -->
+                </div>
+            </div>
+
+            <div class="workshop">
+                <h2>🔧 Design Workshop</h2>
+                <div class="workshop-area" id="workshopArea">
+                    <p style="color: #6c757d; font-size: 1.1rem;">Select a garment to redesign</p>
+                </div>
+                
+                <div class="techniques">
+                    <button class="technique-btn" id="dyeBtn" disabled>🎨 Painting</button>
+                    <button class="technique-btn" id="patchBtn" disabled>🧩 Patch</button>
+                    <button class="technique-btn" id="cutBtn" disabled>✂️ Cutting</button>
+                    <button class="technique-btn" id="embroideryBtn" disabled>🧵 Embroidery</button>
+                </div>
+                
+                <button class="create-btn" id="createBtn" disabled>✨ create a new design</button>
+                
+                <div class="message" id="message"></div>
+            </div>
+        </div>
+
+        <div class="gallery">
+            <h2>🎨 Created Designs</h2>
+            <div class="creations-grid" id="creationsGrid">
+                <p style="text-align: center; color: #6c757d;">No designs have been created yet. Let's get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class EcoRefashionGame {
+            constructor() {
+                this.ecoScore = 0;
+                this.createdCount = 0;
+                this.recycledCount = 0;
+                this.selectedItem = null;
+                this.selectedTechniques = [];
+                this.usedItems = new Set();
+                
+                this.clothes = [
+                    { id: 1, emoji: '👕', name: 'Old T-shirt', condition: 'Faded' },
+                    { id: 2, emoji: '👖', name: 'Jeans', condition: 'Torn' },
+                    { id: 3, emoji: '👗', name: 'Dress', condition: 'Stained' },
+                    { id: 4, emoji: '🧥', name: 'Jacket', condition: 'Out Of Fashion' },
+                    { id: 5, emoji: '👚', name: 'Blouse', condition: 'Small' },
+                    { id: 6, emoji: '🩳', name: 'Shorts', condition: 'Faded' },
+                    { id: 7, emoji: '🧦', name: 'Socks', condition: 'Holey' },
+                    { id: 8, emoji: '👒', name: 'Hat', condition: 'Old' }
+                ];
+                
+                this.techniques = {
+                    dye: { name: 'Painting', emoji: '🎨', impact: 15 },
+                    patch: { name: 'Patch', emoji: '🧩', impact: 20 },
+                    cut: { name: 'Cutting', emoji: '✂️', impact: 25 },
+                    embroidery: { name: 'Embroidery', emoji: '🧵', impact: 30 }
+                };
+                
+                this.creations = [];
+                
+                this.init();
+            }
+            
+            init() {
+                this.renderClothes();
+                this.bindEvents();
+                this.updateStats();
+            }
+            
+            renderClothes() {
+                const grid = document.getElementById('clothesGrid');
+                grid.innerHTML = '';
+                
+                this.clothes.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = `clothing-item ${this.usedItems.has(item.id) ? 'used' : ''}`;
+                    div.dataset.id = item.id;
+                    div.innerHTML = `
+                        <span class="clothing-emoji">${item.emoji}</span>
+                        <div class="clothing-name">${item.name}</div>
+                        <div class="condition">${item.condition}</div>
+                    `;
+                    
+                    if (!this.usedItems.has(item.id)) {
+                        div.addEventListener('click', () => this.selectClothing(item));
+                    }
+                    
+                    grid.appendChild(div);
+                });
+            }
+            
+            selectClothing(item) {
+                if (this.usedItems.has(item.id)) return;
+                
+                // Önceki seçimi temizle
+                document.querySelectorAll('.clothing-item').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                
+                // Yeni seçimi işaretle
+                document.querySelector(`[data-id="${item.id}"]`).classList.add('selected');
+                
+                this.selectedItem = item;
+                this.selectedTechniques = [];
+                this.updateWorkshop();
+                this.enableTechniques();
+            }
+            
+            updateWorkshop() {
+                const workshopArea = document.getElementById('workshopArea');
+                
+                if (this.selectedItem) {
+                    workshopArea.className = 'workshop-area has-item';
+                    workshopArea.innerHTML = `
+                        <div class="selected-item">
+                            <span class="clothing-emoji">${this.selectedItem.emoji}</span>
+                            <div class="clothing-name">${this.selectedItem.name}</div>
+                            <div class="condition">Durum: ${this.selectedItem.condition}</div>
+                        </div>
+                    `;
+                } else {
+                    workshopArea.className = 'workshop-area';
+                    workshopArea.innerHTML = '<p style="color: #6c757d; font-size: 1.1rem;">Yeniden tasarlamak için bir kıyafet seç</p>';
+                }
+            }
+            
+            enableTechniques() {
+                const buttons = document.querySelectorAll('.technique-btn');
+                buttons.forEach(btn => {
+                    btn.disabled = !this.selectedItem;
+                    btn.classList.remove('selected');
+                });
+                
+                document.getElementById('createBtn').disabled = !this.selectedItem;
+            }
+            
+            bindEvents() {
+                document.getElementById('dyeBtn').addEventListener('click', () => this.toggleTechnique('dye'));
+                document.getElementById('patchBtn').addEventListener('click', () => this.toggleTechnique('patch'));
+                document.getElementById('cutBtn').addEventListener('click', () => this.toggleTechnique('cut'));
+                document.getElementById('embroideryBtn').addEventListener('click', () => this.toggleTechnique('embroidery'));
+                document.getElementById('createBtn').addEventListener('click', () => this.createDesign());
+            }
+            
+            toggleTechnique(technique) {
+                if (!this.selectedItem) return;
+                
+                const btn = document.getElementById(technique + 'Btn');
+                const index = this.selectedTechniques.indexOf(technique);
+                
+                if (index > -1) {
+                    this.selectedTechniques.splice(index, 1);
+                    btn.style.background = '#17a2b8';
+                } else {
+                    this.selectedTechniques.push(technique);
+                    btn.style.background = '#28a745';
+                }
+            }
+            
+            createDesign() {
+                if (!this.selectedItem || this.selectedTechniques.length === 0) {
+                    this.showMessage('Choose a technique first!', 'warning');
+                    return;
+                }
+                
+                const totalImpact = this.selectedTechniques.reduce((sum, tech) => {
+                    return sum + this.techniques[tech].impact;
+                }, 0);
+                
+                const creation = {
+                    id: Date.now(),
+                    originalItem: this.selectedItem,
+                    techniques: [...this.selectedTechniques],
+                    impact: totalImpact,
+                    name: this.generateCreationName(),
+                    emoji: this.generateCreationEmoji()
+                };
+                
+                this.creations.push(creation);
+                this.usedItems.add(this.selectedItem.id);
+                this.ecoScore += totalImpact;
+                this.createdCount++;
+                this.recycledCount++;
+                
+                this.showMessage(`Great! ${creation.name} Created! +${totalImpact} You earned an eco score! 🎉`, 'success');
+                
+                this.resetWorkshop();
+                this.renderClothes();
+                this.renderCreations();
+                this.updateStats();
+            }
+            
+            generateCreationName() {
+                const adjectives = ['Chic', 'Modern', 'Vintage', 'Bohemian', 'Minimalist', 'Colurful', 'Elegant', 'Bold'];
+                const types = ['Design', 'Creation', 'Style', 'Piece', 'Work'];
+                
+                const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+                const type = types[Math.floor(Math.random() * types.length)];
+                
+                return `${adj} ${type}`;
+            }
+            
+            generateCreationEmoji() {
+                const emojis = ['✨', '🌟', '💫', '🎨', '👑', '💎', '🌈', '🦋'];
+                return emojis[Math.floor(Math.random() * emojis.length)];
+            }
+            
+            resetWorkshop() {
+                this.selectedItem = null;
+                this.selectedTechniques = [];
+                
+                document.querySelectorAll('.clothing-item').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                
+                document.querySelectorAll('.technique-btn').forEach(btn => {
+                    btn.style.background = '#17a2b8';
+                });
+                
+                this.updateWorkshop();
+                this.enableTechniques();
+            }
+            
+            renderCreations() {
+                const grid = document.getElementById('creationsGrid');
+                
+                if (this.creations.length === 0) {
+                    grid.innerHTML = '<p style="text-align: center; color: #6c757d;">No designs have been created yet. Lets get started!</p>';
+                    return;
+                }
+                
+                grid.innerHTML = '';
+                
+                this.creations.forEach(creation => {
+                    const div = document.createElement('div');
+                    div.className = 'creation-card';
+                    div.innerHTML = `
+                        <div class="creation-emoji">${creation.emoji}</div>
+                        <div class="creation-name">${creation.name}</div>
+                        <div style="font-size: 0.9rem; color: #6c757d; margin: 5px 0;">
+                            ${creation.originalItem.name} → ${creation.techniques.map(t => this.techniques[t].emoji).join('')}
+                        </div>
+                        <div class="creation-impact">+${creation.impact} Eco Score</div>
+                    `;
+                    grid.appendChild(div);
+                });
+            }
+            
+            updateStats() {
+                document.getElementById('ecoScore').textContent = this.ecoScore;
+                document.getElementById('createdCount').textContent = this.createdCount;
+                document.getElementById('recycledCount').textContent = this.recycledCount;
+                
+                const progress = Math.min((this.ecoScore / 500) * 100, 100);
+                document.getElementById('progressFill').style.width = progress + '%';
+            }
+            
+            showMessage(text, type = 'success') {
+                const message = document.getElementById('message');
+                message.textContent = text;
+                message.className = `message show ${type}`;
+                
+                setTimeout(() => {
+                    message.classList.remove('show');
+                }, 3000);
+            }
+        }
+        
+        // Oyunu başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            new EcoRefashionGame();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'991ac394c661e33e',t:'MTc2MDk4Njg4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
